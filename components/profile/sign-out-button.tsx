@@ -5,9 +5,12 @@ import { useActionState } from "react"
 
 import { signOutAction } from "@/app/(app)/perfil/actions"
 import { Button } from "@/components/ui/button"
+import { discardAllDrafts } from "@/lib/reservation-drafts"
 
 export function SignOutButton() {
   const [, action, pending] = useActionState(async () => {
+    // Lo que se estaba escribiendo no debe quedar para la próxima cuenta.
+    discardAllDrafts()
     await signOutAction()
   }, null)
 

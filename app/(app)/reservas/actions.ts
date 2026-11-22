@@ -52,6 +52,8 @@ export async function saveReservationAction(
   // El redirect corta la ejecución: el form nunca ve un estado de "éxito"
   // que mostrar. La bandera en la URL es lo que le dice a la lista, ya del
   // otro lado, que muestre la confirmación — la lee una vez y la limpia.
+  // El valor de la bandera es la llave del borrador que hay que descartar:
+  // `new` al crear, el id al editar.
   const flag = parsed.data.id ? "actualizada" : "creada"
-  redirect(`/reservas?${flag}=1`)
+  redirect(`/reservas?${flag}=${parsed.data.id ?? "new"}`)
 }

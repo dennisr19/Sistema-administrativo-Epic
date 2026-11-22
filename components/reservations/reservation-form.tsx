@@ -11,6 +11,7 @@ import { stepTitles, wizardSteps } from "@/components/reservations/form/wizard-s
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { useMediaQuery } from "@/hooks/use-media-query"
+import { useReservationDrafts } from "@/lib/reservation-drafts"
 import {
   type DraftErrors,
   type ReservationDraft,
@@ -36,16 +37,27 @@ export function ReservationForm({
   onCancel,
 }: ReservationFormProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)")
-  const [draft, setDraft] = useState(initial)
+  // El borrador vive en el store y no en el componente: desmontar el
+  // formulario (otra pantalla, la pestaña en segundo plano) no lo pierde.
+  // Mientras nadie escriba, `initial` es la fuente; el primer cambio lo copia.
+  const key = reservationId ?? "new"
+  const entry = useReservationDrafts((store) => store.drafts[key])
+  const { change: changeDraft, setStep: storeStep, discard } = useReservationDrafts.getState()
+  const draft = entry?.draft ?? initial
+  const step = entry?.step ?? 0
+  const setStep = (next: number) => storeStep(key, initial, next)
   const [errors, setErrors] = useState<DraftErrors>({})
-  const [step, setStep] = useState(0)
   const [state, formAction, saving] = useActionState(
     saveReservationAction,
     initialReservationFormState,
   )
 
-  const change = (patch: Partial<ReservationDraft>) =>
-    setDraft((current) => ({ ...current, ...patch }))
+  const change = (patch: Partial<ReservationDraft>) => changeDraft(key, initial, patch)
+  /** Cerrar es descartar: la próxima vez el formulario arranca limpio. */
+  const close = () => {
+    discard(key)
+    onCancel()
+  }
   const submitLabel = mode === "create" ? "Crear reserva" : "Guardar cambios"
   const title = mode === "create" ? "Nueva reserva" : "Editar reserva"
   const steps = wizardSteps({ draft, errors, onChange: change })
@@ -73,14 +85,14 @@ export function ReservationForm({
       return
     }
     setErrors({})
-    setStep((current) => Math.min(steps.length - 1, current + 1))
+    setStep(Math.min(steps.length - 1, step + 1))
   }
 
   return (
     <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-0 md:grid-rows-[auto_minmax(0,1fr)] md:gap-5">
       {/* En mobile el encabezado vive dentro de la card para alinear con los campos. */}
       <header className="hidden items-center gap-4 md:flex">
-        <Button variant="ghost" size="icon-lg" onClick={onCancel} aria-label="Volver a reservas">
+        <Button variant="ghost" size="icon-lg" onClick={close} aria-label="Volver a reservas">
           <IconArrowLeft />
         </Button>
         <div className="min-w-0">
@@ -106,7 +118,7 @@ export function ReservationForm({
                   variant="ghost"
                   size="icon-lg"
                   className="-ml-2 shrink-0"
-                  onClick={onCancel}
+                  onClick={close}
                   aria-label="Volver a reservas"
                 >
                   <IconArrowLeft />
@@ -129,7 +141,7 @@ export function ReservationForm({
             step={step}
             stepCount={steps.length}
             errorMessage={state.status === "error" ? state.message : undefined}
-            onCancel={onCancel}
+            onCancel={close}
             onBack={() => setStep(step - 1)}
             onContinue={continueStep}
             isBlocked={blockedBeforeSubmit}

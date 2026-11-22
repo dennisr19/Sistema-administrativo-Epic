@@ -5,6 +5,7 @@ import { CommandPaletteProvider } from "@/components/command-palette-provider"
 import { DesktopSidebar } from "@/components/desktop-sidebar"
 import { MobileBottomNav } from "@/components/mobile-bottom-nav"
 import { MobileHeader } from "@/components/mobile-header"
+import { ResumeRefresh } from "@/components/resume-refresh"
 import { EntitiesProvider } from "@/components/settings/entities-provider"
 import { Toaster } from "@/components/ui/toast"
 import { getCatalogs } from "@/db/queries/catalogs"
@@ -35,6 +36,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
                 </div>
               </main>
               <MobileBottomNav />
+              <ResumeRefresh />
             </div>
           </Toaster>
         </CommandPaletteProvider>

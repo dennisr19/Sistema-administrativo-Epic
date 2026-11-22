@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 
 import { useToast } from "@/components/ui/toast"
+import { discardDraft } from "@/lib/reservation-drafts"
 
 const messages: Record<string, string> = {
   creada: "Reserva creada",
@@ -31,6 +32,8 @@ export function useSavedToast() {
   useEffect(() => {
     if (!flag) return
     toast.add({ type: "success", title: messages[flag] })
+    // Guardado con éxito: el borrador ya está en la base y no debe reaparecer.
+    discardDraft(params.get(flag) ?? "new")
 
     const next = new URLSearchParams(params)
     next.delete(flag)

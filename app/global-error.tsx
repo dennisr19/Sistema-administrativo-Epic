@@ -7,7 +7,7 @@ import "./globals.css"
  * layout raíz mismo falla, algo que no debería pasar en producción pero que
  * de pasar no puede caer en la pantalla en blanco de Next.
  */
-export default function GlobalError({ reset }: { reset: () => void }) {
+export default function GlobalError({ retry }: { retry: () => void }) {
   return (
     <html lang="es" className="scheme-light">
       <body className="flex min-h-svh flex-col items-center justify-center gap-4 px-6 text-center font-sans antialiased">
@@ -19,7 +19,7 @@ export default function GlobalError({ reset }: { reset: () => void }) {
         </div>
         <button
           type="button"
-          onClick={reset}
+          onClick={() => retry()}
           className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
         >
           Reintentar

@@ -3,19 +3,12 @@ import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  experimental: {
-    /**
-     * Router Cache del cliente. Por defecto las rutas dinámicas —y aquí lo son
-     * todas, porque cada una lee la sesión de la cookie— tienen `dynamic: 0`:
-     * volver a una pantalla ya visitada la vuelve a pedir entera. Con esto,
-     * Reservas → Hoy → Reportes → Reservas reusa la carga anterior en vez de
-     * reconstruirla.
-     *
-     * No sirve datos viejos después de un cambio: las Server Actions llaman a
-     * `revalidatePath`, que además de la caché del servidor limpia esta.
-     */
-    staleTimes: { dynamic: 30, static: 180 },
-  },
+  // Sin `staleTimes`: el Router Cache del navegador no guarda pantallas
+  // dinámicas (todas lo son, cada una lee la sesión). Cada navegación pide la
+  // ruta fresca y lo de la pantalla anterior se descarta. Antes se reusaban
+  // hasta 3 minutos, y una respuesta que el navegador dejó a medias al irse
+  // a segundo plano se reusaba rota. La velocidad la da el Data Cache del
+  // servidor en KV, que no depende de la conexión del cliente.
 }
 
 // Da acceso a los bindings de Cloudflare (D1) durante `next dev`.
