@@ -5,7 +5,15 @@
   "main": ".open-next/worker.js",
   "workers_dev": true,
   "compatibility_date": "2026-09-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // `no_handle_cross_request_promise_resolution`: Next/OpenNext comparten
+  // promesas entre requests del mismo isolate (deduplicación interna). Con el
+  // comportamiento por defecto, si el request que creó la promesa termina
+  // antes —el navegador cortó la conexión al irse a segundo plano— la promesa
+  // queda colgada para siempre en el que la esperaba. En producción eso
+  // tumbaba el layout ("This promise was created by a request that has since
+  // ended") y se veía la pantalla de error global hasta salir y volver a
+  // entrar. Es la salida que el propio mensaje de workerd recomienda.
+  "compatibility_flags": ["nodejs_compat", "no_handle_cross_request_promise_resolution"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
