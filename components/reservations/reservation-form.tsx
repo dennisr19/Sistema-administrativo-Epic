@@ -1,13 +1,14 @@
 "use client"
 
 import { IconArrowLeft } from "@tabler/icons-react"
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 
 import { saveReservationAction } from "@/app/(app)/reservas/actions"
 import { DesktopFields } from "@/components/reservations/form/desktop-fields"
 import { FormActions } from "@/components/reservations/form/form-actions"
 import { ReservationHiddenFields } from "@/components/reservations/form/hidden-fields"
 import { stepTitles, wizardSteps } from "@/components/reservations/form/wizard-steps"
+import { useSaveTelemetry } from "@/components/reservations/use-save-telemetry"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -42,6 +43,10 @@ export function ReservationForm({
   // Mientras nadie escriba, `initial` es la fuente; el primer cambio lo copia.
   const key = reservationId ?? "new"
   const entry = useReservationDrafts((store) => store.drafts[key])
+  // Trae de sessionStorage lo que haya quedado de antes de una recarga.
+  useEffect(() => {
+    void useReservationDrafts.persist.rehydrate()
+  }, [])
   const { change: changeDraft, setStep: storeStep, discard } = useReservationDrafts.getState()
   const draft = entry?.draft ?? initial
   const step = entry?.step ?? 0
@@ -51,6 +56,9 @@ export function ReservationForm({
     saveReservationAction,
     initialReservationFormState,
   )
+  // `entry` al primer render: si ya existía, se está retomando un borrador.
+  const [restored] = useState(() => entry !== undefined)
+  useSaveTelemetry({ modo: mode, saving, state, restored })
 
   const change = (patch: Partial<ReservationDraft>) => changeDraft(key, initial, patch)
   /** Cerrar es descartar: la próxima vez el formulario arranca limpio. */

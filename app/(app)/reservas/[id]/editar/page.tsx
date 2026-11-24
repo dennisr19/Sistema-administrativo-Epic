@@ -26,7 +26,7 @@ export default async function EditReservationPage({ params }: PageProps<"/reserv
           variant="secondary"
           className="mt-5"
           nativeButton={false}
-          render={<Link href="/reservas" />}
+          render={<Link href="/reservas" prefetch={false} />}
         >
           <IconArrowLeft />
           Volver a reservas

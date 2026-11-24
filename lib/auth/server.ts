@@ -8,6 +8,7 @@ import { cache } from "react"
 import { db } from "@/db"
 import { createAuth } from "@/lib/auth/config"
 import { sendOtpEmail } from "@/lib/auth/email"
+import { registrar } from "@/lib/observe"
 
 /** Una sola instancia por request: `cache` evita reconstruirla en cada capa. */
 export const getAuth = cache(async () => {
@@ -42,7 +43,11 @@ export type ActiveSession = {
  */
 export async function requireSession(): Promise<ActiveSession> {
   const session = await getSession()
-  if (!session) redirect("/sign-in")
+  if (!session) {
+    // Si alguien dice que lo sacó del sistema, aquí queda la evidencia.
+    registrar("sesion:ausente")
+    redirect("/sign-in")
+  }
 
   const { organizationId, id, name, email } = session.user
   // Una cuenta sin organización no puede operar nada; se trata como sin sesión.

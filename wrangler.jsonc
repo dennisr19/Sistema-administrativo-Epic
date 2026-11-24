@@ -2,7 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sistema-administrativo-epic",
   "account_id": "cc75b4038a372f10b0d3d7bf2b9579cf",
-  "main": ".open-next/worker.js",
+  // `worker.mjs` envuelve `.open-next/worker.js` para registrar cada request.
+  "main": "worker.mjs",
   "workers_dev": true,
   "compatibility_date": "2026-09-01",
   // `no_handle_cross_request_promise_resolution`: Next/OpenNext comparten

@@ -55,3 +55,11 @@ export async function medir<T>(
     throw error
   }
 }
+
+/**
+ * Un evento suelto, no una medición: qué pasó y con qué datos. Misma forma
+ * de una línea JSON para poder filtrar por `evento` en Workers Logs.
+ */
+export function registrar(evento: string, datos: Record<string, unknown> = {}) {
+  console.log(JSON.stringify({ evento, ...datos }))
+}

@@ -48,11 +48,11 @@ export function DesktopSidebar({ name, email, organization }: DesktopSidebarProp
                   key={item.label}
                   variant="ghost"
                   nativeButton={false}
-                  // Prefetch por defecto a propósito: adelanta solo el
-                  // loading.tsx, nunca los datos. Un payload completo traído
-                  // de antemano podía quedar cortado si la pestaña se iba a
-                  // segundo plano, y se reusaba roto al volver.
-                  render={<Link href={item.href} />}
+                  // Sin prefetch: cada carga disparaba un request por sección
+                  // del menú, en paralelo, y al navegar o guardar el navegador
+                  // los cancelaba (499 en Cloudflare). Esas cancelaciones
+                  // dejaban colgados otros requests del mismo worker.
+                  render={<Link href={item.href} prefetch={false} />}
                   className={cn(
                     "h-11 justify-center gap-2.5 px-0 text-[15px] xl:justify-start xl:px-2.5",
                     active
@@ -75,7 +75,7 @@ export function DesktopSidebar({ name, email, organization }: DesktopSidebarProp
         <Button
           variant="ghost"
           nativeButton={false}
-          render={<Link href="/perfil" />}
+          render={<Link href="/perfil" prefetch={false} />}
           className={cn(
             "h-auto w-full justify-center gap-2.5 px-0 py-2 xl:justify-start xl:px-2",
             onProfile && "bg-sidebar-accent",

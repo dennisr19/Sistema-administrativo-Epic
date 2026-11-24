@@ -16,7 +16,7 @@ export function MobileHeader({ name }: { name: string }) {
         size="icon-lg"
         className="shrink-0"
         nativeButton={false}
-        render={<Link href="/perfil" />}
+        render={<Link href="/perfil" prefetch={false} />}
         aria-label={`Perfil de ${name}`}
       >
         <Avatar>

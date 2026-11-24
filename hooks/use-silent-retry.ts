@@ -2,6 +2,8 @@
 
 import { useEffect, useEffectEvent, useState } from "react"
 
+import { logClient } from "@/lib/client-log"
+
 /** Intentos automáticos antes de mostrarle el error a la persona. */
 const SILENT_ATTEMPTS = 3
 /** Un fallo después de este tiempo sin fallos empieza una racha nueva. */
@@ -32,12 +34,18 @@ export function useSilentRetry(error: unknown, retry: () => void) {
   // reiniciar la espera por eso.
   const runRetry = useEffectEvent(() => retry())
 
-  // `error` no se lee adentro, pero es el disparador: un reintento fallido
-  // llega como un error nuevo sobre el mismo boundary, y eso es otro intento.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: ver comentario arriba
+  // Depende de `error`: un reintento fallido llega como un error nuevo sobre
+  // el mismo boundary, y eso es otro intento.
   useEffect(() => {
     if (Date.now() - streak.at > STREAK_RESET_MS) streak.count = 0
+    const detail = error instanceof Error ? error : null
+    logClient("pantalla:error", {
+      mensaje: detail?.message ?? String(error),
+      digest: (detail as { digest?: string } | null)?.digest,
+      intento: streak.count,
+    })
     if (streak.count >= SILENT_ATTEMPTS) {
+      logClient("pantalla:error-visible", { mensaje: detail?.message ?? String(error) })
       setPhase("failed")
       return
     }
