@@ -77,7 +77,11 @@ async function mealIdsByName(
  * reemplaza entero con lo que trae el formulario, que siempre llega completo,
  * y todo va en un solo batch de D1: o se escribe todo o no se escribe nada.
  */
-export async function saveReservation(organizationId: string, input: ReservationInput) {
+export async function saveReservation(
+  organizationId: string,
+  input: ReservationInput,
+  createId?: string,
+) {
   const client = await db()
 
   const [tourId, hotelId, guideId, driverId, agentId, mealIds] = await Promise.all([
@@ -126,7 +130,7 @@ export async function saveReservation(organizationId: string, input: Reservation
     if (!owned) return []
     write = client.update(reservations).set(values).where(eq(reservations.id, id))
   } else {
-    id = `res_${crypto.randomUUID()}`
+    id = createId ?? `res_${crypto.randomUUID()}`
     write = client.insert(reservations).values({
       id,
       organizationId,

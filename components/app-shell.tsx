@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-
 import { AlertsProvider } from "@/components/alerts-provider"
 import { ClientTelemetry } from "@/components/client-telemetry"
 import { CommandPaletteProvider } from "@/components/command-palette-provider"
@@ -12,19 +11,25 @@ import { getCatalogs } from "@/db/queries/catalogs"
 import { organizationName } from "@/db/queries/organization"
 import { upcomingReservations } from "@/db/queries/reservations"
 import { requireSession } from "@/lib/auth/server"
+import { receptionApprovalCount } from "@/lib/recepcionista/solicitudes"
 
 export async function AppShell({ children }: { children: ReactNode }) {
   // `requireSession` viene cacheada por request: no cuesta una consulta extra.
   const { name, email, organizationId } = await requireSession()
-  const [entities, alerts, organization] = await Promise.all([
+  const [entities, alerts, organization, receptionApprovals] = await Promise.all([
     getCatalogs(organizationId),
     upcomingReservations(organizationId),
     organizationName(organizationId),
+    receptionApprovalCount(organizationId, email),
   ])
 
   return (
     <EntitiesProvider entities={entities}>
-      <AlertsProvider upcoming={alerts.reservations} today={alerts.today}>
+      <AlertsProvider
+        upcoming={alerts.reservations}
+        today={alerts.today}
+        receptionApprovals={receptionApprovals}
+      >
         <CommandPaletteProvider>
           <Toaster>
             <div className="h-svh overflow-hidden bg-background">

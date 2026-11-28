@@ -29,6 +29,20 @@
       "when": 1793152095008,
       "tag": "0003_liquidaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795898477173,
+      "tag": "0004_recepcionista",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795898721729,
+      "tag": "0005_recepcionista-bloqueo",
+      "breakpoints": true
     }
   ]
 }

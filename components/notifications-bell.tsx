@@ -1,6 +1,7 @@
 "use client"
 
 import { IconBell } from "@tabler/icons-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAlerts } from "@/components/alerts-provider"
 import { StatusBadge } from "@/components/today/status-badge"
@@ -11,8 +12,9 @@ import { cn } from "@/lib/utils"
 
 export function NotificationsBell() {
   const router = useRouter()
-  const { upcoming, today } = useAlerts()
+  const { upcoming, today, receptionApprovals } = useAlerts()
   const alerts = upcomingAlerts(upcoming, today)
+  const total = alerts.length + receptionApprovals
 
   let lastGroup = -1
 
@@ -24,17 +26,13 @@ export function NotificationsBell() {
             variant="ghost"
             size="icon-lg"
             className="relative"
-            aria-label={
-              alerts.length
-                ? `Avisos, ${alerts.length} salidas próximas con algo sin resolver`
-                : "Avisos, nada urgente"
-            }
+            aria-label={total ? `Avisos, ${total} pendientes` : "Avisos, nada urgente"}
           >
             <IconBell />
             {/* El punto solo existe cuando hay algo que atender. */}
-            {alerts.length ? (
+            {total ? (
               <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#96590f] px-1 text-[11px] font-semibold text-white ring-2 ring-background">
-                {alerts.length}
+                {total}
               </span>
             ) : null}
           </Button>
@@ -42,6 +40,16 @@ export function NotificationsBell() {
       />
 
       <PopoverContent>
+        {receptionApprovals > 0 && (
+          <Link
+            href="/reservas/recepcionista"
+            className="block border-b px-4 py-3 text-sm font-medium underline"
+          >
+            {receptionApprovals === 1
+              ? "1 solicitud por aprobar"
+              : `${receptionApprovals} solicitudes por aprobar`}
+          </Link>
+        )}
         <div className={cn("px-4 py-3", alerts.length && "border-b")}>
           <p className="text-[15px] font-semibold tracking-[-0.01em]">Salidas por resolver</p>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
