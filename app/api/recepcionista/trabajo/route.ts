@@ -4,7 +4,7 @@ import { runReception } from "@/lib/recepcionista/trabajo"
 
 export async function POST(request: Request) {
   const config = await receptionConfig()
-  if (!config.jobToken || !config.organizationId || !config.approver || !config.openaiKey) {
+  if (!config.jobToken || !config.organizationId || !config.approver || !config.ai) {
     return new Response(null, { status: 503 })
   }
   if (!sameSecret(request.headers.get("authorization"), `Bearer ${config.jobToken}`)) {

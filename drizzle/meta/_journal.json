@@ -43,6 +43,13 @@
       "when": 1795898721729,
       "tag": "0005_recepcionista-bloqueo",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795902696270,
+      "tag": "0006_recepcionista-limite-envios",
+      "breakpoints": true
     }
   ]
 }

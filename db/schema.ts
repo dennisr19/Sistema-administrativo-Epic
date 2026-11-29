@@ -54,9 +54,13 @@ export const receptionOutbox = sqliteTable(
     phone: text("phone").notNull(),
     body: text("body").notNull(),
     createdAt: integer("created_at").notNull(),
+    attemptedAt: integer("attempted_at"),
     status: text("status", { enum: ["pending", "sending", "sent", "review"] }).notNull(),
   },
-  (table) => [index("reception_outbox_pending").on(table.organizationId, table.status)],
+  (table) => [
+    index("reception_outbox_pending").on(table.organizationId, table.status),
+    index("reception_outbox_attempts").on(table.organizationId, table.attemptedAt),
+  ],
 )
 
 export const receptionJobLocks = sqliteTable("reception_job_locks", {

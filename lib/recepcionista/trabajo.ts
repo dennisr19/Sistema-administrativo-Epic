@@ -1,6 +1,6 @@
 import "server-only"
 
-import { and, desc, eq, inArray, lt } from "drizzle-orm"
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm"
 import { revalidateTag } from "next/cache"
 import { db } from "@/db"
 import { saveReservation } from "@/db/mutations/reservations"
@@ -19,6 +19,10 @@ import type { ReceptionConfig } from "./config"
 import { decidirDisponibilidad } from "./disponibilidad"
 import { importGmail } from "./gmail"
 import { completeDetails, processInbox, queueReply, readDetails } from "./solicitudes"
+
+// Ventana mayor a cualquier mes de Meta y margen con respecto a los 1.000 envíos gratis.
+const whatsappAttemptWindow = 32 * 24 * 60 * 60 * 1000
+const whatsappAttemptLimit = 900
 
 async function bookAuthorized(organizationId: string) {
   const client = await db()
@@ -118,6 +122,7 @@ async function bookAuthorized(organizationId: string) {
 }
 
 async function sendOutbox(config: ReceptionConfig, organizationId: string) {
+  if (!config.waToken || !config.waNumberId || !config.graphVersion) return
   const client = await db()
   const rows = await client
     .select()
@@ -143,21 +148,40 @@ async function sendOutbox(config: ReceptionConfig, organizationId: string) {
       )
       .orderBy(desc(receptionMessages.receivedAt))
       .limit(1)
-    const setStatus = (status: typeof row.status) =>
-      client.update(receptionOutbox).set({ status }).where(eq(receptionOutbox.id, row.id))
-    if (!last || Date.now() - last.at >= 24 * 60 * 60 * 1000) {
-      await setStatus("review")
+    const pending = and(eq(receptionOutbox.id, row.id), eq(receptionOutbox.status, "pending"))
+    const now = Date.now()
+    if (!last || now - last.at >= 24 * 60 * 60 * 1000) {
+      await client.update(receptionOutbox).set({ status: "review" }).where(pending)
       continue
     }
-    // Si hay un timeout, el proveedor pudo aceptar el mensaje. Se revisa antes de reenviar.
-    await setStatus("sending")
+
+    // Se reserva el cupo en la misma escritura para contar hasta los envíos de resultado incierto.
+    const [claimed] = await client
+      .update(receptionOutbox)
+      .set({ status: "sending", attemptedAt: now })
+      .where(
+        and(
+          pending,
+          sql`(
+        SELECT count(*) FROM ${receptionOutbox}
+        WHERE ${receptionOutbox.organizationId} = ${organizationId}
+          AND ${receptionOutbox.attemptedAt} >= ${now - whatsappAttemptWindow}
+      ) < ${whatsappAttemptLimit}`,
+        ),
+      )
+      .returning({ id: receptionOutbox.id })
+    if (!claimed) {
+      await client.update(receptionOutbox).set({ status: "review" }).where(pending)
+      continue
+    }
+
+    let status: typeof row.status = "sent"
     try {
       await sendWhatsApp(config, row.phone, row.body)
     } catch {
-      await setStatus("review")
-      continue
+      status = "review"
     }
-    await setStatus("sent")
+    await client.update(receptionOutbox).set({ status }).where(eq(receptionOutbox.id, claimed.id))
   }
 }
 
