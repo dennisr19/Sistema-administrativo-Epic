@@ -1,6 +1,7 @@
 "use client"
 
 import { IconPlus } from "@tabler/icons-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Suspense, useState } from "react"
 import { ExportMenu } from "@/components/export-menu"
@@ -120,6 +121,9 @@ export function ReservationsView({
           />
 
           <ActiveFilterChips filters={optimisticFilters} onClear={setFilters} />
+          <Link href="/reservas/recepcionista" className="w-fit text-sm font-medium underline">
+            Solicitudes del recepcionista
+          </Link>
         </CardHeader>
 
         <Suspense fallback={<ResultsFallback />}>

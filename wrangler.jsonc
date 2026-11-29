@@ -49,6 +49,8 @@
       "migrations_dir": "drizzle"
     }
   ],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["* * * * *"] },
   "observability": {
     "enabled": true
   }

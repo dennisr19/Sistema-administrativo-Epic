@@ -11,6 +11,66 @@ export const organizations = sqliteTable("organizations", {
     .default(sql`(unixepoch() * 1000)`),
 })
 
+export const receptionRequests = sqliteTable(
+  "reception_requests",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    phone: text("phone"),
+    details: text("details").notNull().default("{}"),
+    status: text("status", {
+      enum: ["collecting", "offered", "approval", "authorized", "approved", "booked", "review"],
+    }).notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [index("reception_requests_by_phone").on(table.organizationId, table.phone)],
+)
+
+export const receptionMessages = sqliteTable(
+  "reception_messages",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channel: text("channel", { enum: ["gmail", "whatsapp"] }).notNull(),
+    phone: text("phone"),
+    body: text("body").notNull(),
+    receivedAt: integer("received_at").notNull(),
+    processedAt: integer("processed_at"),
+  },
+  (table) => [index("reception_messages_pending").on(table.organizationId, table.processedAt)],
+)
+
+export const receptionOutbox = sqliteTable(
+  "reception_outbox",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    phone: text("phone").notNull(),
+    body: text("body").notNull(),
+    createdAt: integer("created_at").notNull(),
+    attemptedAt: integer("attempted_at"),
+    status: text("status", { enum: ["pending", "sending", "sent", "review"] }).notNull(),
+  },
+  (table) => [
+    index("reception_outbox_pending").on(table.organizationId, table.status),
+    index("reception_outbox_attempts").on(table.organizationId, table.attemptedAt),
+  ],
+)
+
+export const receptionJobLocks = sqliteTable("reception_job_locks", {
+  organizationId: text("organization_id")
+    .primaryKey()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  token: text("token").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+})
+
 /** Columnas que repite todo catálogo: pertenencia, estado y rastro temporal. */
 const catalogColumns = {
   id: text("id").primaryKey(),

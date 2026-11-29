@@ -30,6 +30,18 @@ function tipoDe(headers) {
 }
 
 export default {
+  async scheduled(_controller, env, ctx) {
+    if (!env.RECEPTION_JOB_TOKEN) return
+    const response = await nextWorker.fetch(
+      new Request(new URL("/api/recepcionista/trabajo", env.BETTER_AUTH_URL), {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.RECEPTION_JOB_TOKEN}` },
+      }),
+      env,
+      ctx,
+    )
+    if (!response.ok) throw new Error(`Recepcionista HTTP ${response.status}`)
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
     // Fuera: estáticos, el endpoint de logs del navegador (ya escribe su

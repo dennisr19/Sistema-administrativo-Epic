@@ -22,6 +22,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Todo lo de la app, menos la pantalla de entrada, la API de auth y los estáticos.
   matcher: [
-    "/((?!sign-in|sign-up|api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|webp)$).*)",
+    "/((?!sign-in|sign-up|api/auth|api/recepcionista/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|webp)$).*)",
   ],
 }

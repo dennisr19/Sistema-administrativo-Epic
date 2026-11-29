@@ -25,8 +25,9 @@ export const getAuth = cache(async () => {
 
 /** La sesión del request, o `null`. Se resuelve una sola vez por render. */
 export const getSession = cache(async () => {
+  const requestHeaders = await headers()
   const auth = await getAuth()
-  return auth.api.getSession({ headers: await headers() })
+  return auth.api.getSession({ headers: requestHeaders })
 })
 
 export type ActiveSession = {

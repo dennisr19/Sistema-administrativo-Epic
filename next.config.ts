@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // servidor en KV, que no depende de la conexión del cliente.
 }
 
-// Da acceso a los bindings de Cloudflare (D1) durante `next dev`.
-initOpenNextCloudflareForDev()
+// D1 y KV usan el emulador local. El modelo se conecta desde el Worker desplegado.
+initOpenNextCloudflareForDev({ remoteBindings: false })
 
 export default nextConfig
