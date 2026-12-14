@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import type { Reservation } from "@/lib/reservation"
 
 function destination(value?: string | null) {
@@ -9,6 +12,7 @@ function destination(value?: string | null) {
 }
 
 export function GuideWhatsApp({ reservation: r }: { reservation: Reservation }) {
+  const [note, setNote] = useState("")
   if (r.status !== "confirmed") return null
   const phone = destination(r.guidePhone)
   const message = [
@@ -21,6 +25,7 @@ export function GuideWhatsApp({ reservation: r }: { reservation: Reservation }) 
     r.hotel && `Hotel: ${r.hotel}`,
     r.pickup && `Recogida: ${r.pickup}`,
     r.driver && `Conductor: ${r.driver}`,
+    note.trim() && `Nota: ${note.trim()}`,
     "Por favor, confirma que recibiste la operación.",
   ]
     .filter(Boolean)
@@ -43,6 +48,18 @@ export function GuideWhatsApp({ reservation: r }: { reservation: Reservation }) 
           <p>
             WhatsApp de {r.guide} · +{phone}
           </p>
+          <label className="block font-medium">
+            Nota para el guía (opcional)
+            <textarea
+              className="mt-1 block w-full rounded-lg border p-3 font-normal"
+              rows={3}
+              maxLength={500}
+              placeholder="Ej. Recoger al grupo en la entrada principal."
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </label>
+          <p>La nota solo se incluye en este mensaje.</p>
           <p className="whitespace-pre-line rounded-lg bg-muted p-3">{message}</p>
           <p>Verifica el destinatario y pulsa Enviar en WhatsApp.</p>
           <a
