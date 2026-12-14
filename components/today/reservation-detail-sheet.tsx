@@ -10,7 +10,7 @@ import {
   IconUser,
   IconUsers,
 } from "@tabler/icons-react"
-
+import { GuideWhatsApp } from "@/components/today/guide-whatsapp"
 import { StatusBadge } from "@/components/today/status-badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,7 +21,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { GuideWhatsApp } from "@/components/today/guide-whatsapp"
 import { formatLongDate } from "@/lib/format-date"
 import type { Reservation } from "@/lib/reservation"
 import { summarizeMeals, summarizeTickets } from "@/lib/reservation-form"
