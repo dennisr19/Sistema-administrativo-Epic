@@ -23,6 +23,7 @@ export const reservationColumns = {
   hotel: hotels.name,
   hotelAddress: hotels.address,
   guide: guides.name,
+  guidePhone: guides.phone,
   driver: drivers.name,
   agent: agents.name,
 }
@@ -63,6 +64,7 @@ export function toReservation(row: Row, today: string, tomorrow: string): Reserv
     location: (row.hotelAddress as string | null) ?? "",
     pickup: (row.pickupPoint as string | null) ?? "",
     guide,
+    guidePhone: typeof row.guidePhone === "string" ? row.guidePhone : null,
     driver,
     total: money(rate * people),
     rate: rate || undefined,

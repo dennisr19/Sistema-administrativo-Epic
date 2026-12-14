@@ -10,7 +10,7 @@ import {
   IconUser,
   IconUsers,
 } from "@tabler/icons-react"
-
+import { GuideWhatsApp } from "@/components/today/guide-whatsapp"
 import { StatusBadge } from "@/components/today/status-badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -130,6 +130,7 @@ export function ReservationDetailSheet({
                 value={summarizeTickets(reservation.tickets)}
               />
             ) : null}
+            <GuideWhatsApp key={reservation.id} reservation={reservation} />
             <DetailRow icon={IconReceipt} label="Total" value={reservation.total} />
             {reservation.notes ? (
               <DetailRow icon={IconNote} label="Notas" value={reservation.notes} />

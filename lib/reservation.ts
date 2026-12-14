@@ -25,6 +25,7 @@ export type Reservation = {
   hotel: string
   location: string
   pickup: string
+  guidePhone?: string | null
   guide: string | null
   driver: string | null
   total: string
