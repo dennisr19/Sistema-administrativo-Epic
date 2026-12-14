@@ -21,6 +21,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { GuideWhatsApp } from "@/components/today/guide-whatsapp"
 import { formatLongDate } from "@/lib/format-date"
 import type { Reservation } from "@/lib/reservation"
 import { summarizeMeals, summarizeTickets } from "@/lib/reservation-form"
@@ -130,6 +131,7 @@ export function ReservationDetailSheet({
                 value={summarizeTickets(reservation.tickets)}
               />
             ) : null}
+            <GuideWhatsApp key={reservation.id} reservation={reservation} />
             <DetailRow icon={IconReceipt} label="Total" value={reservation.total} />
             {reservation.notes ? (
               <DetailRow icon={IconNote} label="Notas" value={reservation.notes} />
